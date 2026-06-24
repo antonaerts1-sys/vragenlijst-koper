@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vragenlijst voor koper - VEDG Notarissen</title>
+<style>
+  :root{
+    --paper:#f6f4ef;
+    --card:#ffffff;
+    --ink:#1f2933;
+    --muted:#6b7280;
+    --line:#e2ddd2;
+    --line-strong:#cfc8b8;
+    --accent:#14365c;
+    --accent-soft:#eef2f8;
+    --accent-line:#c7d4e4;
+    --gold:#9a7b3f;
+    --gold-soft:#f6f0e3;
+    --shadow:0 1px 2px rgba(31,41,51,.04),0 4px 16px rgba(31,41,51,.05);
+    --radius:8px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .serif{font-family:Georgia,"Times New Roman",serif;}
+
+  /* ---------- Header ---------- */
+  .topbar{
+    background:var(--accent);
+    color:#fff;
+    border-bottom:3px solid var(--gold);
+  }
+  .topbar-inner{
+    max-width:820px;margin:0 auto;padding:22px 24px;
+    display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+  }
+  .brand{font-family:Georgia,serif;font-size:21px;letter-spacing:.3px;}
+  .brand small{display:block;font-family:inherit;font-size:12px;letter-spacing:.5px;color:#c7d4e4;font-weight:400;margin-top:3px;}
+  .brand-meta{font-size:12px;color:#c7d4e4;text-align:right;line-height:1.5;}
+  .brand-meta a{color:#fff;text-decoration:none;}
+
+  /* ---------- Layout ---------- */
+  .wrap{max-width:820px;margin:0 auto;padding:0 24px 140px;}
+  .intro{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:26px 28px;margin:28px 0;
+  }
+  .intro h1{font-family:Georgia,serif;font-size:26px;margin:0 0 8px;color:var(--accent);}
+  .intro p{margin:8px 0;color:var(--ink);}
+  .intro .hint{color:var(--muted);font-size:14.5px;}
+
+  /* ---------- Progress ---------- */
+  .progress-card{
+    position:sticky;top:0;z-index:40;
+    background:rgba(246,244,239,.94);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    margin:0 -24px 24px;padding:12px 24px;
+  }
+  .progress-track{height:6px;background:var(--line);border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;width:0;background:var(--accent);transition:width .3s ease;}
+  .progress-label{font-size:12.5px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;}
+
+  /* ---------- Section ---------- */
+  section.block{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:8px 28px 26px;margin:22px 0;
+  }
+  .sec-head{display:flex;align-items:center;gap:14px;padding:20px 0 6px;border-bottom:1px solid var(--line);margin-bottom:14px;}
+  .sec-num{
+    flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;
+    font-family:Georgia,serif;font-size:17px;display:flex;align-items:center;justify-content:center;
+  }
+  .sec-title{font-family:Georgia,serif;font-size:20px;color:var(--accent);margin:0;line-height:1.2;}
+  .sec-sub{font-size:13px;color:var(--muted);margin-top:2px;}
+  .sec-note{
+    background:var(--gold-soft);border:1px solid #e7dcc4;border-radius:6px;
+    padding:12px 14px;font-size:14px;color:#5e4d2b;margin:4px 0 18px;
+  }
+
+  /* ---------- Question ---------- */
+  .q{padding:16px 0;border-top:1px solid var(--line);}
+  .q:first-of-type{border-top:none;}
+  .q-label{font-weight:600;font-size:16.5px;margin-bottom:4px;}
+  .q-label .req{color:var(--gold);font-weight:400;}
+
+  /* help */
+  .help-toggle{
+    display:inline-flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;
+    color:var(--accent);font-size:13.5px;padding:2px 0;margin:2px 0 8px;font-family:inherit;
+  }
+  .help-toggle .ic{
+    width:17px;height:17px;border-radius:50%;border:1.5px solid var(--accent);
+    display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-style:italic;font-family:Georgia,serif;
+  }
+  .help-toggle:hover{text-decoration:underline;}
+  .help-body{
+    display:none;background:var(--accent-soft);border-left:3px solid var(--accent);
+    border-radius:0 6px 6px 0;padding:12px 15px;font-size:14.5px;color:#33414f;margin:0 0 12px;
+  }
+  .help-body.open{display:block;}
+  .help-body p{margin:0 0 8px;}
+  .help-body p:last-child{margin:0;}
+  .help-body a{color:var(--accent);}
+
+  /* options */
+  .opts{display:flex;flex-direction:column;gap:8px;margin-top:4px;}
+  label.opt{
+    display:flex;align-items:flex-start;gap:11px;padding:11px 14px;border:1px solid var(--line-strong);
+    border-radius:7px;cursor:pointer;transition:border-color .15s,background .15s;background:#fff;
+  }
+  label.opt:hover{border-color:var(--accent-line);background:#fafbfc;}
+  label.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent);}
+  label.opt input{margin-top:3px;accent-color:var(--accent);width:17px;height:17px;flex:0 0 auto;}
+  .opt-text{font-size:15.5px;}
+  .opt-text small{display:block;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.4;}
+
+  /* text inputs */
+  .field{margin:4px 0;}
+  .field label{display:block;font-size:14px;color:var(--ink);font-weight:500;margin-bottom:4px;}
+  input[type=text]{
+    width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:7px;
+    font-family:inherit;font-size:15px;color:var(--ink);background:#fff;
+  }
+  input[type=text]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(20,54,92,.1);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr;}}
+
+  /* reveal */
+  .reveal{display:none;margin:8px 0 2px;padding:14px 16px;background:#fbfaf7;border:1px dashed var(--line-strong);border-radius:7px;}
+  .reveal.show{display:block;}
+  .reveal .q{border-top:none;padding:6px 0;}
+  .reveal-title{font-size:13px;color:var(--gold);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+
+  /* attention cards */
+  .attention{display:flex;gap:13px;padding:15px 0;border-top:1px solid var(--line);}
+  .attention:first-of-type{border-top:none;}
+  .att-icon{flex:0 0 auto;width:26px;height:26px;border-radius:6px;background:var(--gold-soft);border:1px solid #e7dcc4;color:var(--gold);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:700;}
+  .att-body{font-size:14.5px;}
+  .att-body strong{display:block;margin-bottom:2px;color:var(--accent);}
+  .att-body a{color:var(--accent);word-break:break-word;}
+
+  /* ---------- Action bar ---------- */
+  .actionbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line-strong);
+  }
+  .actionbar-inner{max-width:820px;margin:0 auto;padding:12px 24px;display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap;}
+  .actionbar .status{margin-right:auto;font-size:13px;color:var(--muted);}
+  button.btn{
+    font-family:inherit;font-size:15px;font-weight:600;padding:11px 20px;border-radius:8px;cursor:pointer;border:1px solid transparent;
+  }
+  .btn-primary{background:var(--accent);color:#fff;}
+  .btn-primary:hover{background:#0f2a47;}
+  .btn-ghost{background:#fff;color:var(--accent);border-color:var(--line-strong);}
+  .btn-ghost:hover{border-color:var(--accent);}
+
+  /* ---------- Print view ---------- */
+  #printView{display:none;}
+  @media print{
+    .topbar,.progress-card,.actionbar,.intro,section.block,.help-toggle{display:none !important;}
+    body{background:#fff;}
+    .wrap{padding:0;max-width:none;}
+    #printView{display:block;}
+  }
+  .pv-head{border-bottom:2px solid var(--accent);padding-bottom:10px;margin-bottom:18px;}
+  .pv-head h1{font-family:Georgia,serif;color:var(--accent);font-size:22px;margin:0 0 4px;}
+  .pv-head .pv-meta{font-size:12px;color:var(--muted);}
+  .pv-sec{margin:16px 0;break-inside:avoid;}
+  .pv-sec h2{font-family:Georgia,serif;font-size:15px;color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:4px;margin:0 0 8px;}
+  .pv-row{display:flex;gap:12px;padding:3px 0;font-size:13.5px;}
+  .pv-q{flex:0 0 46%;color:var(--muted);}
+  .pv-a{flex:1;font-weight:600;color:var(--ink);}
+  .pv-empty{color:#b3aea3;font-style:italic;font-weight:400;}
+  .pv-sign{margin-top:30px;padding-top:18px;border-top:2px solid var(--accent);break-inside:avoid;}
+  .pv-decl{font-size:13px;color:var(--ink);margin:0 0 22px;}
+  .pv-sign-meta{font-size:13.5px;color:var(--ink);margin-bottom:34px;}
+  .pv-fill{display:inline-block;min-width:200px;border-bottom:1px solid #555;margin:0 4px;}
+  .pv-fill-date{min-width:130px;}
+  .pv-sign-cols{display:flex;gap:40px;}
+  .pv-sign-col{flex:1;}
+  .pv-sign-cap{font-size:12px;color:var(--muted);margin-bottom:40px;}
+  .pv-sign-line{border-bottom:1px solid #555;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">VEDG Notarissen<small>Vragenlijst voor de koper</small></div>
+    <div class="brand-meta">Mol, Collegestraat 55<br>Meerhout, Markt 36<br><a href="https://www.vedg-notarissen.be" target="_blank">www.vedg-notarissen.be</a></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="progress-card">
+    <div class="progress-track"><div class="progress-fill" id="pfill"></div></div>
+    <div class="progress-label"><span id="ptext">Nog niets ingevuld</span><span id="ppct">0%</span></div>
+  </div>
+
+  <div class="intro">
+    <h1 class="serif">Welkom</h1>
+    <p>Deze vragenlijst helpt de notaris je aankoopdossier correct voor te bereiden. Vul rustig in wat je weet. Twijfel je bij een vraag? Klik op <strong>"Wat betekent dit?"</strong> voor uitleg in gewone taal.</p>
+    <p class="hint">Je antwoorden worden enkel op dit toestel bewaard (in je browser). Niets wordt verstuurd. Onderaan kan je alles afdrukken of als PDF opslaan om door te sturen naar het kantoor. Vragen die niet op jou van toepassing zijn, mag je gewoon overslaan.</p>
+  </div>
+
+  <!-- ============ SECTIE 1 ============ -->
+  <section class="block" data-section>
+    <div class="sec-head">
+      <div class="sec-num serif">1</div>
+      <div><h2 class="sec-title">Jouw gegevens</h2><div class="sec-sub">Wie ben je en wat is je situatie</div></div>
+    </div>
+
+    <div class="q" data-q="Identiteitsgegevens">
+      <div class="q-label">Zijn je identiteitsgegevens al bezorgd aan het kantoor?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="id_status" value="bezorgd" data-label="Reeds bezorgd"><span class="opt-text">Reeds bezorgd, ik moet hieronder niets invullen</span></label>
+        <label class="opt"><input type="radio" name="id_status" value="invullen" data-label="Nog in te vullen"><span class="opt-text">Nog in te vullen</span></label>
+      </div>
+      <div class="reveal" data-show-if="id_status:invullen">
+        <div class="reveal-title">Vul je gegevens in</div>
+        <div class="grid2">
+          <div class="field"><label>Naam en voornaam</label><input type="text" name="naam" data-label="Naam en voornaam" data-q="Naam en voornaam"></div>
+          <div class="field"><label>Telefoon</label><input type="text" name="tel" data-label="Telefoon" data-q="Telefoon"></div>
+          <div class="field"><label>E-mail</label><input type="text" name="email" data-label="E-mail" data-q="E-mail"></div>
+          <div class="field"><label>Bankrekeningnummer (IBAN)</label><input type="text" name="iban" data-label="Bankrekeningnummer" data-q="Bankrekeningnummer"></div>
+          <div class="field"><label>Rijksregister- of ondernemingsnummer</label><input type="text" name="rrn" data-label="Rijksregister-/ondernemingsnummer" data-q="Rijksregister-/ondernemingsnummer"></div>
+        </div>
+        <button type="button" class="help-toggle"><span class="ic">i</span> Waar vind ik mijn rijksregisternummer?</button>
+        <div class="help-body"><p>Dat zijn de 11 cijfers op de achterkant van je identiteitskaart. Koop je via een vennootschap, dan vul je het ondernemingsnummer in (het BTW- of KBO-nummer).</p></div>
+      </div>
+    </div>
+
+    <div class="q" data-q="Burgerlijke staat">
+      <div class="q-label">Wat is je burgerlijke staat?</div>
+      <button type="button" class="help-toggle"><span class="ic">i</span> Wat betekent dit?</button>
+      <div class="help-body"><p>Dit is je officiele relatievorm. Het bepaalt mee wie eigenaar wordt en wat er gebeurt bij een overlijden of een scheiding.</p><p><strong>Wettelijk samenwonend</strong> betekent dat jullie bij de gemeente een verklaring van wettelijke samenwoning hebben afgelegd. Dat is iets anders dan gewoon samenwonen.</p></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="burg" value="alleenstaand" data-label="Niet gehuwd, niet wettelijk samenwonend"><span class="opt-text">Niet gehuwd en niet wettelijk samenwonend</span></label>
+        <label class="opt"><input type="radio" name="burg" value="wettelijk" data-label="Wettelijk samenwonend"><span class="opt-text">Wettelijk samenwonend</span></label>
+        <label class="opt"><input type="radio" name="burg" value="gehuwd" data-label="Gehuwd"><span class="opt-text">Gehuwd</span></label>
+      </div>
+      <div class="reveal" data-show-if="burg:gehuwd">
+        <div class="q" data-q="Huwelijkscontract">
+          <div class="reveal-title">Huwelijkscontract</div>
+          <button type="button" class="help-toggle"><span class="ic">i</span> Wat is een huwcontract?</button>
+          <div class="help-body"><p>Een huwelijkscontract is een akte bij de notaris die afwijkt van de standaardregels, bijvoorbeeld een scheiding van goederen. Heb je nooit iets getekend, dan val je automatisch onder het wettelijk stelsel en kies je hier "zonder huwcontract".</p></div>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="huwcontract" value="zonder" data-label="Zonder huwcontract"><span class="opt-text">Zonder huwcontract</span></label>
+            <label class="opt"><input type="radio" name="huwcontract" value="met" data-label="Met huwcontract"><span class="opt-text">Met huwcontract</span></label>
+            <label class="opt"><input type="radio" name="huwcontract" value="geenidee" data-label="Geen idee"><span class="opt-text">Geen idee</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="q" data-q="BTW-plichtig">
+      <div class="q-label">Ben je BTW-plichtig?</div>
+      <button type="button" class="help-toggle"><span class="ic">i</span> Wat betekent dit?</button>
+      <div class="help-body"><p>Je bent BTW-plichtig als je een BTW-nummer hebt omdat je een zelfstandige activiteit of onderneming uitoefent. De meeste particulieren zijn dit niet.</p></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="btw" value="neen" data-label="Neen"><span class="opt-text">Neen</span></label>
+        <label class="opt"><input type="radio" name="btw" value="ja" data-label="Ja"><span class="opt-text">Ja</span></label>
+      </div>
+      <div class="reveal" data-show-if="btw:ja">
+        <div class="field"><label>BTW-nummer</label><input type="text" name="btw_nr" data-label="BTW-nummer" data-q="BTW-nummer"></div>
+      </div>
+    </div>
+
+    <div class="q" data-q="Bevoegdheidsbeperkende maatregel">
+      <div class="q-label">Ben je getroffen door een bevoegdheidsbeperkende maatregel?</div>
+      <button type="button" class="help-toggle"><span class="ic">i</span> Wat betekent dit?</button>
+      <div class="help-body"><p>Dit gaat over situaties waarin je niet (volledig) zelf over je geld of bezittingen mag beslissen: bij een <strong>faillissement</strong>, <strong>collectieve schuldbemiddeling</strong> of <strong>bewindvoering</strong>. Is niets hiervan van toepassing, kies dan "Neen".</p></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="bevoegd" value="neen" data-label="Neen"><span class="opt-text">Neen</span></label>
+        <label class="opt"><input type="radio" name="bevoegd" value="ja" data-label="Ja"><span class="opt-text">Ja</span></label>
+      </div>
+      <div class="reveal" data-show-if="bevoegd:ja">
+        <div class="field"><label>Welke maatregel?</label><input type="text" name="bevoegd_detail" data-label="Maatregel" data-q="Welke maatregel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTIE 2 ============ -->
+  <section class="block" data-section>
+    <div class="sec-head">
+      <div class="sec-num serif">2</div>
+      <div><h2 class="sec-title">De aankoop</h2><div class="sec-sub">Hoe en met wie je koopt</div></div>
+    </div>
+
+    <div class="q" data-q="Verhouding van aankoop">
+      <div class="q-label">In welke verhouding koop je dit goed?</div>
+      <button type="button" class="help-toggle"><span class="ic">i</span> Wat betekenen blote eigendom en vruchtgebruik?</button>
+      <div class="help-body"><p><strong>Onverdeeldheid</strong>: jullie zijn samen eigenaar van het geheel, elk voor een bepaald deel (bijvoorbeeld ieder de helft), zonder dat het pand fysiek opgesplitst is.</p><p><strong>Vruchtgebruik</strong>: het recht om in het pand te wonen of het te verhuren en de huur te ontvangen. <strong>Blote eigendom</strong>: je bent eigenaar, maar mag het pand (nog) niet zelf gebruiken. Deze opsplitsing komt vaak voor bij een aankoop samen met ouders, kinderen of een vennootschap.</p></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="verhouding" value="alleen" data-label="Ik koop alleen"><span class="opt-text">Ik koop het goed alleen</span></label>
+        <label class="opt"><input type="radio" name="verhouding" value="echtgenoot" data-label="Met echtgeno(o)t(e)"><span class="opt-text">Samen met mijn echtgenoot of echtgenote</span></label>
+        <label class="opt"><input type="radio" name="verhouding" value="partner" data-label="Met partner"><span class="opt-text">Samen met mijn partner<small>50/50 of een andere verhouding</small></span></label>
+        <label class="opt"><input type="radio" name="verhouding" value="vennootschap" data-label="Met mijn vennootschap"><span class="opt-text">Samen met mijn vennootschap<small>in onverdeeldheid of blote eigendom en vruchtgebruik</small></span></label>
+        <label class="opt"><input type="radio" name="verhouding" value="kinderen" data-label="Met mijn kinderen"><span class="opt-text">Samen met mijn kinderen<small>in onverdeeldheid of blote eigendom en vruchtgebruik</small></span></label>
+        <label class="opt"><input type="radio" name="verhouding" value="bespreken" data-label="Wil ik nog bespreken"><span class="opt-text">Ik wil dit nog bespreken en neem contact op met het kantoor</span></label>
+      </div>
+    </div>
+
+    <div class="q" data-q="Krediet bij de bank">
+      <div class="q-label">Ga je een krediet aan bij de bank om de aankoop of (ver)bouwwerken te financieren?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="krediet" value="ja_bank" data-label="Ja, bij een gekende bank"><span class="opt-text">Ja, ik weet al bij welke bank</span></label>
+        <label class="opt"><input type="radio" name="krediet" value="ja_onbekend" data-label="Ja, nog geen idee welke bank"><span class="opt-text">Ja, maar nog geen idee welke bank</span></label>
+        <label class="opt"><input type="radio" name="krediet" value="nee" data-label="Nee"><span class="opt-text">Nee</span></label>
+      </div>
+      <div class="reveal" data-show-if="krediet:ja_bank">
+        <div class="reveal-title">Gegevens van de bank</div>
+        <div class="grid2">
+          <div class="field"><label>Naam van de bank</label><input type="text" name="bank_naam" data-label="Bank" data-q="Naam van de bank"></div>
+          <div class="field"><label>Kantoor te</label><input type="text" name="bank_kantoor" data-label="Kantoor" data-q="Bankkantoor"></div>
+          <div class="field"><label>Contactpersoon</label><input type="text" name="bank_contact" data-label="Contactpersoon" data-q="Contactpersoon bank"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTIE 3 ============ -->
+  <section class="block" data-section>
+    <div class="sec-head">
+      <div class="sec-num serif">3</div>
+      <div><h2 class="sec-title">Registratierechten</h2><div class="sec-sub">Mogelijke korting op de aankoopbelasting</div></div>
+    </div>
+    <div class="sec-note">Vul dit deel goed in, zodat je de kortingen krijgt waarop je recht hebt en geen boete riskeert door een korting onterecht aan te vragen. Koop je via een vennootschap? Dan mag je dit hele deel overslaan. Twijfel je? Neem gerust contact op met het kantoor.</div>
+
+    <div class="q" data-q="Bestemming van de woning">
+      <div class="q-label">Wat ga je met deze woning doen?</div>
+      <button type="button" class="help-toggle"><span class="ic">i</span> Wat zijn registratierechten en een gezinswoning?</button>
+      <div class="help-body"><p><strong>Registratierechten (verkooprecht)</strong>: de belasting die je aan de Vlaamse overheid betaalt bij de aankoop van vastgoed. Voor je enige gezinswoning kan dit verlaagd zijn tot 2%.</p><p><strong>Gezinswoning</strong>: de woning waar je zelf je hoofdverblijf van maakt, dus waar je gedomicilieerd bent en effectief woont. Niet een tweede verblijf of een pand dat je puur verhuurt.</p><p>Meer info: <a href="https://www.vlaanderen.be/belastingen-en-begroting/vlaamse-belastingen/registratiebelasting/verkooprecht/tarieven-in-het-verkooprecht" target="_blank">tarieven in het verkooprecht</a>.</p></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="bestemming" value="bouwgrond" data-label="Het is een bouwgrond"><span class="opt-text">Het is een bouwgrond<small>de vragen hieronder over de gezinswoning mag je overslaan</small></span></label>
+        <label class="opt"><input type="radio" name="bestemming" value="gezinswoning" data-label="Dit wordt mijn gezinswoning"><span class="opt-text">Dit wordt mijn gezinswoning</span></label>
+        <label class="opt"><input type="radio" name="bestemming" value="sociaal" data-label="Verhuren via sociale verhuur"><span class="opt-text">Ik ga dit verhuren via sociale verhuur</span></label>
+        <label class="opt"><input type="radio" name="bestemming" value="geen" data-label="Geen van deze opties"><span class="opt-text">Geen van deze opties</span></label>
+      </div>
+      <div class="reveal" data-show-if="bestemming:sociaal">
+        <div class="att-body" style="font-size:14px;">Meer info over sociale verhuur: <a href="https://www.vlaanderen.be/het-verkooprecht-bij-de-aankoop-van-een-woning-voor-sociale-verhuur" target="_blank">verkooprecht bij aankoop voor sociale verhuur</a>.</div>
+      </div>
+    </div>
+
+    <!-- 3.b alleen bij gezinswoning -->
+    <div class="reveal" data-show-if="bestemming:gezinswoning">
+      <div class="q" data-q="Bezit je al onroerend goed (gezinswoning)">
+        <div class="reveal-title">Alleen als dit je gezinswoning wordt (mogelijk 2% registratierechten)</div>
+        <div class="q-label">Bezit je al een bouwgrond, woning of appartement?</div>
+        <button type="button" class="help-toggle"><span class="ic">i</span> Wat is volle eigendom?</button>
+        <div class="help-body"><p><strong>Volle eigendom</strong>: je bent volledig eigenaar, dus zowel de blote eigendom als het vruchtgebruik zijn van jou. Het 2%-tarief geldt in principe alleen als je nog geen andere woning, appartement of bouwgrond in volle eigendom hebt.</p></div>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="bezit_gw" value="niets" data-label="Geen ander goed in volle eigendom"><span class="opt-text">Ik heb geen bouwgrond, woning of appartement in volle eigendom (ook niet samen met anderen)</span></label>
+          <label class="opt"><input type="radio" name="bezit_gw" value="deel" data-label="Heb een deel van een goed"><span class="opt-text">Ik heb een deel van een bouwgrond, woning of appartement</span></label>
+          <label class="opt"><input type="radio" name="bezit_gw" value="vol" data-label="Heb een goed in volle eigendom"><span class="opt-text">Ik heb wel een bouwgrond, appartement of woning in volle eigendom</span></label>
+          <label class="opt"><input type="radio" name="bezit_gw" value="nvt" data-label="Niet van toepassing (ik ga hier niet wonen)"><span class="opt-text">Niet van toepassing, ik ga hier niet wonen</span></label>
+        </div>
+        <div class="reveal" data-show-if="bezit_gw:deel">
+          <div class="reveal-title">Welk deel heb je, en samen met wie?</div>
+          <div class="field"><label>In volle eigendom, samen met</label><input type="text" name="deel_vol" data-label="Deel in volle eigendom met" data-q="Deel in volle eigendom met"></div>
+          <div class="field"><label>In blote eigendom, samen met</label><input type="text" name="deel_blote" data-label="Deel in blote eigendom met" data-q="Deel in blote eigendom met"></div>
+          <div class="field"><label>In vruchtgebruik, samen met</label><input type="text" name="deel_vrucht" data-label="Deel in vruchtgebruik met" data-q="Deel in vruchtgebruik met"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.c bij deel of vol -->
+    <div class="reveal" data-show-if="bezit_gw:deel|bezit_gw:vol">
+      <div class="q" data-q="Verkoop je je huidige goed binnen 2 jaar">
+        <div class="reveal-title">Je bezit al een woning, appartement of bouwgrond</div>
+        <div class="q-label">Ga je dat huidige goed verkopen?</div>
+        <button type="button" class="help-toggle"><span class="ic">i</span> Waarom is dit belangrijk?</button>
+        <div class="help-body"><p>Voor het verlaagde tarief mag je in principe geen ander goed in volle eigendom houden. Verkoop je je huidige goed binnen 2 jaar, dan kan je toch van een korting genieten. Je kan de korting nu al aanvragen, of pas terugvragen bij de verkoop.</p></div>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="verkoop2j" value="nvt" data-label="Niet van toepassing"><span class="opt-text">Niet van toepassing</span></label>
+          <label class="opt"><input type="radio" name="verkoop2j" value="zeker" data-label="Verkoop zeker binnen 2 jaar, korting nu aanvragen"><span class="opt-text">Ik verkoop dit zeker binnen 2 jaar en vraag de korting nu al aan</span></label>
+          <label class="opt"><input type="radio" name="verkoop2j" value="mogelijk" data-label="Verkoop mogelijk binnen 2 jaar, korting later terugvragen"><span class="opt-text">Ik verkoop dit mogelijk binnen 2 jaar en vraag de korting later terug bij verkoop</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="q" data-q="Domicilie vestigen (registratierechten)">
+      <div class="q-label">Ga je je hier domicilieren en er 1 jaar ononderbroken wonen?</div>
+      <button type="button" class="help-toggle"><span class="ic">i</span> Wat betekent domicilie?</button>
+      <div class="help-body"><p><strong>Domicilie</strong> is je officiele woonadres in het bevolkingsregister van de gemeente. Je moet je hier inschrijven om van bepaalde kortingen te kunnen genieten.</p></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="dom_reg" value="neen" data-label="Neen"><span class="opt-text">Neen</span></label>
+        <label class="opt"><input type="radio" name="dom_reg" value="3jaar" data-label="Ja, binnen 3 jaar na de akte"><span class="opt-text">Ja, binnen 3 jaar na ondertekening van de notariele aankoopakte</span></label>
+        <label class="opt"><input type="radio" name="dom_reg" value="onbekend" data-label="Ja, weet nog niet wanneer"><span class="opt-text">Ja, maar weet nog niet wanneer (ik vraag de korting zelf zodra ik verhuis)</span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SECTIE 4 ============ -->
+  <section class="block" data-section>
+    <div class="sec-head">
+      <div class="sec-num serif">4</div>
+      <div><h2 class="sec-title">Verlaagd ereloon</h2><div class="sec-sub">Mogelijk lager honorarium van de notaris</div></div>
+    </div>
+    <div class="q" data-q="Domicilie vestigen (ereloon)">
+      <div class="q-label">Ga je je domicilie vestigen in het aan te kopen goed?</div>
+      <button type="button" class="help-toggle"><span class="ic">i</span> Wat is het ereloon en voorlopige oplevering?</button>
+      <div class="help-body"><p><strong>Ereloon</strong> is het honorarium van de notaris. In bepaalde gevallen, bijvoorbeeld als je er zelf gaat wonen, geldt een lager tarief.</p><p><strong>Voorlopige oplevering</strong> is het moment waarop een nieuwbouw of verbouwing als afgewerkt wordt opgeleverd en je het in gebruik kan nemen.</p></div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="dom_ere" value="neen" data-label="Neen"><span class="opt-text">Neen</span></label>
+        <label class="opt"><input type="radio" name="dom_ere" value="1jaar_akte" data-label="Ja, binnen 1 jaar na de akte"><span class="opt-text">Ja, binnen 1 jaar na ondertekening van de notariele aankoopakte</span></label>
+        <label class="opt"><input type="radio" name="dom_ere" value="1jaar_oplevering" data-label="Ja, binnen 1 jaar na voorlopige oplevering"><span class="opt-text">Ja, binnen 1 jaar na voorlopige oplevering (bij bouwgrond of op te richten woning)</span></label>
+        <label class="opt"><input type="radio" name="dom_ere" value="onbekend" data-label="Ja, weet nog niet wanneer"><span class="opt-text">Ja, maar weet nog niet wanneer</span></label>
+      </div>
+    </div>
+
+    <div class="q" data-q="Bezit je ander onroerend goed">
+      <div class="q-label">Bezit je nog ander onroerend goed, of een deel daarvan?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="ander_og" value="neen" data-label="Neen"><span class="opt-text">Neen</span></label>
+        <label class="opt"><input type="radio" name="ander_og" value="ja_geen_erf" data-label="Ja, niet uit een erfenis"><span class="opt-text">Ja, niet afkomstig uit een erfenis</span></label>
+        <label class="opt"><input type="radio" name="ander_og" value="ja_erf" data-label="Ja, uit een erfenis"><span class="opt-text">Ja, afkomstig uit een erfenis</span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AANDACHTSPUNTEN ============ -->
+  <section class="block" data-section data-no-progress>
+    <div class="sec-head">
+      <div class="sec-num serif" style="background:var(--gold);">!</div>
+      <div><h2 class="sec-title">Goed om te weten</h2><div class="sec-sub">Aandachtspunten, je hoeft hier niets in te vullen</div></div>
+    </div>
+
+    <div class="attention"><div class="att-icon">1</div><div class="att-body"><strong>Aankoop met een partner zonder huwelijk</strong>Koop je samen met een partner met wie je niet gehuwd bent, dan bezorgt je dossierbeheerder je een aparte mail met punten die je best regelt: wat bij een ongelijke investering, wat bij een overlijden, en wat als je later gaat huwen.</div></div>
+
+    <div class="attention"><div class="att-icon">2</div><div class="att-body"><strong>Invloed op een uitkering</strong>Krijg je een uitkering (bijvoorbeeld een zorgbudget)? Een aankoop kan daar invloed op hebben, en je kan die mogelijk verliezen.</div></div>
+
+    <div class="attention"><div class="att-icon">3</div><div class="att-body"><strong>Woonbonus</strong>Geniet je nog van een woonbonus (het oude belastingvoordeel voor je hypothecaire lening)? De aankoop van een ander onroerend goed kan ertoe leiden dat je die woonbonus verliest.</div></div>
+
+    <div class="attention"><div class="att-icon">4</div><div class="att-body"><strong>Aankoop onder 6% BTW</strong>Heb je een woning gekocht of gebouwd onder het regime van 6% BTW? Een tweede onroerend goed kan ertoe leiden dat je die BTW-korting verliest.</div></div>
+
+    <div class="attention"><div class="att-icon">5</div><div class="att-body"><strong>Post-interventiedossier (PID)</strong>Krijg je een post-interventiedossier? Dat is een dossier met info over de structuur en materialen van het gebouw, handig bij latere werken. Kijk best na of het volledig is. Meer info: <a href="https://www.vlaanderen.be/bouwen-wonen-en-energie/bouwen-en-verbouwen/postinterventiedossier-pid" target="_blank">over het PID</a> en <a href="https://www.notaris.be/nieuws/het-postinterventiedossier-van-je-woning-op-orde-houden-gemakkelijk-met-izimi" target="_blank">je PID op orde houden</a>.</div></div>
+  </section>
+
+</div>
+
+<!-- ============ ACTION BAR ============ -->
+<div class="actionbar">
+  <div class="actionbar-inner">
+    <span class="status" id="saveStatus">Antwoorden worden automatisch bewaard</span>
+    <button type="button" class="btn btn-ghost" id="resetBtn">Alles wissen</button>
+    <button type="button" class="btn btn-primary" id="printBtn">Afdrukken / opslaan als PDF</button>
+  </div>
+</div>
+
+<!-- ============ PRINT VIEW ============ -->
+<div id="printView"></div>
+
+<script>
+(function(){
+  "use strict";
+  var STORE = "vedg-vragenlijst-koper-v1";
+
+  /* ---------- autosave ---------- */
+  function save(){
+    var data={};
+    document.querySelectorAll("input").forEach(function(el){
+      if(el.type==="radio"){ if(el.checked) data[el.name]=el.value; }
+      else if(el.type==="text"){ if(el.value) data[el.name]=el.value; }
+    });
+    try{ localStorage.setItem(STORE, JSON.stringify(data)); }catch(e){}
+    flashSaved();
+  }
+  function load(){
+    var raw; try{ raw=localStorage.getItem(STORE); }catch(e){ return; }
+    if(!raw) return;
+    var data; try{ data=JSON.parse(raw); }catch(e){ return; }
+    Object.keys(data).forEach(function(name){
+      var els=document.querySelectorAll('[name="'+name+'"]');
+      els.forEach(function(el){
+        if(el.type==="radio"){ if(el.value===data[name]) el.checked=true; }
+        else if(el.type==="text"){ el.value=data[name]; }
+      });
+    });
+  }
+  var saveTimer;
+  function flashSaved(){
+    var s=document.getElementById("saveStatus");
+    s.textContent="Bewaard";
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(function(){ s.textContent="Antwoorden worden automatisch bewaard"; },1400);
+  }
+
+  /* ---------- conditional reveals ---------- */
+  function refreshReveals(){
+    document.querySelectorAll("[data-show-if]").forEach(function(el){
+      var cond=el.getAttribute("data-show-if"); // "name:value" or "a:1|b:2"
+      var show=cond.split("|").some(function(pair){
+        var p=pair.split(":"); var name=p[0], val=p[1];
+        var input=document.querySelector('input[name="'+name+'"][value="'+val+'"]');
+        return input && input.checked;
+      });
+      el.classList.toggle("show", show);
+    });
+  }
+
+  /* ---------- progress ---------- */
+  function refreshProgress(){
+    var groups={};
+    document.querySelectorAll('section[data-section]:not([data-no-progress]) input[type=radio]').forEach(function(el){
+      // only count visible questions
+      if(isHidden(el)) return;
+      groups[el.name]=groups[el.name]||false;
+      if(el.checked) groups[el.name]=true;
+    });
+    var names=Object.keys(groups);
+    var done=names.filter(function(n){return groups[n];}).length;
+    var total=names.length||1;
+    var pct=Math.round(done/total*100);
+    document.getElementById("pfill").style.width=pct+"%";
+    document.getElementById("ppct").textContent=pct+"%";
+    document.getElementById("ptext").textContent= done===0 ? "Nog niets ingevuld" : (done+" van "+total+" vragen ingevuld");
+  }
+  function isHidden(el){
+    var node=el;
+    while(node && node!==document.body){
+      if(node.classList && node.classList.contains("reveal") && !node.classList.contains("show")) return true;
+      node=node.parentElement;
+    }
+    return false;
+  }
+
+  /* ---------- help toggles ---------- */
+  document.querySelectorAll(".help-toggle").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var body=btn.nextElementSibling;
+      if(body && body.classList.contains("help-body")) body.classList.toggle("open");
+    });
+  });
+
+  /* ---------- events ---------- */
+  document.addEventListener("input",function(e){
+    if(e.target.matches("input")){ save(); refreshReveals(); refreshProgress(); }
+  });
+  document.addEventListener("change",function(e){
+    if(e.target.matches("input[type=radio]")){ save(); refreshReveals(); refreshProgress(); }
+  });
+
+  /* ---------- reset ---------- */
+  document.getElementById("resetBtn").addEventListener("click",function(){
+    if(!confirm("Alle ingevulde antwoorden wissen?")) return;
+    try{ localStorage.removeItem(STORE); }catch(e){}
+    document.querySelectorAll("input").forEach(function(el){
+      if(el.type==="radio") el.checked=false; else el.value="";
+    });
+    refreshReveals(); refreshProgress();
+  });
+
+  /* ---------- print summary ---------- */
+  function buildSummary(){
+    var pv=document.getElementById("printView");
+    var d=new Date();
+    var dateStr=d.toLocaleDateString("nl-BE",{day:"numeric",month:"long",year:"numeric"});
+    var html='<div class="pv-head"><h1>Vragenlijst voor koper</h1>'+
+      '<div class="pv-meta">VEDG Notarissen &nbsp;|&nbsp; Ingevuld op '+dateStr+'</div></div>';
+
+    document.querySelectorAll("section[data-section]").forEach(function(sec){
+      if(sec.hasAttribute("data-no-progress")) return; // skip "goed om te weten"
+      var title=sec.querySelector(".sec-title").textContent;
+      var rows="";
+      sec.querySelectorAll("[data-q]").forEach(function(q){
+        if(isHidden(q)) return;
+        var label=q.getAttribute("data-q");
+        var ans=collectAnswer(q);
+        rows+='<div class="pv-row"><div class="pv-q">'+esc(label)+'</div><div class="pv-a">'+
+              (ans? esc(ans):'<span class="pv-empty">niet ingevuld</span>')+'</div></div>';
+      });
+      if(rows) html+='<div class="pv-sec"><h2>'+esc(title)+'</h2>'+rows+'</div>';
+    });
+
+    // ---- ondertekeningsblok ----
+    var solo=document.querySelector('input[name="verhouding"][value="alleen"]');
+    var twee = !(solo && solo.checked); // bij samen kopen: twee handtekeningen
+    var col='<div class="pv-sign-col"><div class="pv-sign-cap">Naam en handtekening</div>'+
+            '<div class="pv-sign-line"></div></div>';
+    html+='<div class="pv-sign">'+
+      '<p class="pv-decl">Ondergetekende(n) verklaart/verklaren bovenstaande gegevens naar eer en geweten te hebben ingevuld.</p>'+
+      '<div class="pv-sign-meta">Opgemaakt te <span class="pv-fill"></span> op <span class="pv-fill pv-fill-date"></span></div>'+
+      '<div class="pv-sign-cols">'+col+(twee?col:'')+'</div>'+
+    '</div>';
+
+    pv.innerHTML=html;
+  }
+  function collectAnswer(q){
+    if(q.tagName==="INPUT" && q.type==="text") return q.value||"";
+    var radios=q.querySelectorAll(".opts input[type=radio]:checked");
+    for(var i=0;i<radios.length;i++){
+      if(radios[i].closest("[data-q]")===q) return radios[i].getAttribute("data-label")||radios[i].value;
+    }
+    var texts=q.querySelectorAll('input[type=text]');
+    for(var j=0;j<texts.length;j++){
+      if(texts[j].closest("[data-q]")===q && texts[j].value) return texts[j].value;
+    }
+    return "";
+  }
+  function esc(s){ return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];}); }
+
+  document.getElementById("printBtn").addEventListener("click",function(){
+    buildSummary();
+    window.print();
+  });
+
+  /* ---------- init ---------- */
+  load();
+  refreshReveals();
+  refreshProgress();
+})();
+</script>
+</body>
+</html>
